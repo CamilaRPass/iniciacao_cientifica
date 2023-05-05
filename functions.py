@@ -1,0 +1,232 @@
+import numpy as np
+import math, os, sys
+import matplotlib.pyplot as plt
+import pandas as pd
+import matplotlib.pyplot as plt
+#plt.style.use('science')
+from scipy.integrate import odeint
+from math import pi, cos
+
+from resolve_cv import *
+
+# -----------------------------------------------------------------------------
+def CalcOutputsReturn(k,t,T,psa,ppa,ppv,Vlv,plv,Vrv,prv,id):
+
+    # Systemic Circulation
+    Psa_min = psa[k:].min()
+    Psa_max = psa[k:].max()
+    Psa_mean = (1.0/T)*np.trapz(psa[k:],t[k:])
+
+    #Pulmonary Circulation
+    Pmean = (1.0/T)*np.trapz(ppa[k:],t[k:])
+    PPVmean = (1.0/T)*np.trapz(ppv[k:],t[k:])
+
+    #Left Ventricle
+    LV_EDV = Vlv[k:].max()
+    LV_ESV = Vlv[k:].min()
+    LV_SV = LV_EDV-LV_ESV
+    LV_EF = (LV_SV/LV_EDV)*100
+    LV_Pmax = plv[k:].max()
+
+    # Right Ventricule
+    RV_EDV = Vrv[k:].max()
+    RV_ESV = Vrv[k:].min()
+    RV_SV = RV_EDV - RV_ESV
+    RV_EF = (RV_SV/RV_EDV)*100
+    RV_Pmax = prv[k:].max()
+
+    #Salvamento de dados
+    path = 'CalcOutputs/'
+
+    if not os.path.exists(path):
+        os.makedirs(path)
+   
+    arq =  path + 'outputs' + str(id) + '.txt'
+    
+    hdr = "Psa_min, Psa_max, Psa_mean, Pmean, PPVmean, LV_EDV, LV_ESV, LV_SV, LV_EF, LV_Pmax, RV_EDV, RV_ESV, RV_SV, RV_EF, RV_Pmax"
+    out = np.array([Psa_min, Psa_max, Psa_mean, Pmean, PPVmean, LV_EDV, LV_ESV, LV_SV, LV_EF, LV_Pmax, RV_EDV, RV_ESV, RV_SV, RV_EF, RV_Pmax])
+    np.savetxt(arq, out, header=hdr)
+
+# -----------------------------------------------------------------------------
+
+def PlotAll(t,plv,prv,pla,pra,psa,psv,ppa,ppv,path):
+    
+    fig, axs = plt.subplots(3, 3)
+
+    # linha 1
+    axs[0, 0].plot(t, pla)
+    axs[0, 0].set(xlabel='time [s]', ylabel='pla')
+
+    axs[0, 1].plot(t, plv, 'tab:orange')
+    axs[0, 1].set(xlabel='time [s]', ylabel='plv')
+
+    axs[0, 2].plot(t, psa, 'tab:orange')
+    axs[0, 2].set(xlabel='time [s]', ylabel='psa')
+    
+    # linha 2
+    axs[1, 0].plot(t, psv, 'tab:green')
+    axs[1, 0].set(xlabel='time [s]', ylabel='psv')
+    
+    axs[1, 1].plot(t, pra, 'tab:red')
+    axs[1, 1].set(xlabel='time [s]', ylabel='pra')
+
+    axs[1, 2].plot(t, prv, 'tab:red')
+    axs[1, 2].set(xlabel='time [s]', ylabel='prv')
+
+    # linha 3
+    axs[2, 0].plot(t, ppa, 'tab:green')
+    axs[2, 0].set(xlabel='time [s]', ylabel='ppa')
+    
+    axs[2, 1].plot(t, ppv, 'tab:red')
+    axs[2, 1].set(xlabel='time [s]', ylabel='ppv')
+
+    #axs[2, 1].plot(t, psa, 'tab:red')
+    #axs[2, 2].set_title('Axis [2, 2]')
+
+    plt.tight_layout()
+    plt.savefig(path+'fig_pressures.pdf', format='pdf', dpi=300)
+    plt.savefig(path+'fig_pressures.png', format='png', dpi=300)
+    plt.show()
+
+# -----------------------------------------------------------------------------
+
+def PlotElastances(t,Elv,Ela,Erv,Era,path):
+    plt.plot(t, Elv, label ='Elv')
+    plt.plot(t, Ela, label ='Ela')
+    plt.plot(t, Erv, label ='Erv')
+    plt.plot(t, Era, label ='Era')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('elastance')
+    plt.tight_layout()
+    plt.savefig(path+'fig_elastance.png', format='png', dpi=300)
+    plt.show()
+
+# -----------------------------------------------------------------------------
+
+def PlotPressures(t,plv,psa,psv,ppa,ppv,path):
+    
+    plt.plot(t,plv, label ='PLV')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('PLV [mmHg]')
+    plt.tight_layout()
+    plt.savefig(path+'fig_plv.png', format='png', dpi=300)
+    plt.show()
+
+    plt.plot(t, psa, label='Psa') 
+    #plt.legend(loc='best')
+    plt.xlabel('tempo [s]')
+    plt.ylabel('pressão [mmHg]')
+    plt.title(r'$P_{sa}$')
+    plt.tight_layout()
+    plt.savefig(path+'fig_psa.pdf', format='pdf', dpi=300)
+    plt.show()
+
+    plt.plot(t, psv, label='Psv')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('pressure [mmHg]')
+    plt.savefig(path+'fig_psv.png', format='png', dpi=300)
+    plt.show()
+
+    plt.plot(t, ppa, label='Ppa')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('pressure [mmHg]')
+    plt.savefig(path+'fig_ppa.png', format='png', dpi=300)
+    plt.show()
+
+    plt.plot(t, ppv, label='Ppv')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('pressure [mmHg]')
+    plt.savefig(path+'fig_ppv.png', format='png', dpi=300)
+    plt.show()
+
+# -----------------------------------------------------------------------------
+
+def PlotVolumes(k,t,solution,path):
+        
+    plt.plot(t[k:], solution[k:,0], label='Vsa')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('volume [mL]')
+    plt.savefig(path+'fig_vsa.png', format='png', dpi=300)
+
+    plt.plot(t[k:], solution[k:,1], label='Vsv')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('volume [mL]')
+    plt.savefig(path+'fig_vsv.png', format='png', dpi=300)
+
+    plt.plot(t[k:], solution[k:,2], label='Vpa')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('volume [mL]')
+    plt.savefig(path+'fig_vpa.png', format='png', dpi=300)
+
+    plt.plot(t[k:], solution[k:,3], label='Vpv')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('volume [mL]')
+    plt.savefig(path+'fig_vpv.png', format='png', dpi=300)
+    plt.show()
+
+    plt.plot(t[k:], solution[k:,4], label='Vra')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('volume [mL]')
+    plt.savefig(path+'fig_vra.png', format='png', dpi=300)
+    plt.show()
+
+    plt.plot(t[k:], solution[k:,5], label='Vla')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('volume [mL]')
+    plt.savefig(path+'fig_vla.png', format='png', dpi=300)
+    plt.show()
+
+    plt.plot(t[k:], solution[k:,6], label='Vrv')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('volume [mL]')
+    plt.savefig(path+'fig_vrv.png', format='png', dpi=300)
+    plt.show()
+
+    plt.plot(t[k:], solution[k:,7], label='Vlv')
+    plt.legend(loc='best')
+    plt.xlabel('time [s]')
+    plt.ylabel('volume [mL]')
+    plt.savefig(path+'fig_vlv.png', format='png', dpi=300)
+    plt.show()
+
+# -----------------------------------------------------------------------------
+
+def PlotPVLoops(Vlv,plv,Vrv,prv,id):
+
+    #plt.plot(Vrv, prv)
+    #plt.xlabel('Vrv [mL]')
+    #plt.ylabel('Prv [mmHg]')
+    #plt.tight_layout()
+    #plt.savefig(path+'fig_pvloop_rv.png', format='png', dpi=300)
+    #plt.show()
+
+    #plt.plot(Vlv, plv)
+    #plt.xlabel('Vlv [mL]')
+    #plt.ylabel('Plv[mmHg]')
+    #plt.tight_layout()
+    #plt.savefig(path+'fig_pvloop_lv.png', format='png', dpi=300)
+    #plt.show()
+
+    #Salvamento de dados
+    path = 'PlotPVLoops/'
+
+    if not os.path.exists(path):
+        os.makedirs(path)
+   
+    arq =  path + 'outputs' + str(id) + '.txt'
+    
+    hdr = "Vlv,plv,Vrv,prv"
+    out = np.array([Vlv,plv,Vrv,prv])
+    np.savetxt(arq, out, header=hdr)
