@@ -20,10 +20,10 @@ if __name__ == "__main__":
   pars['cap1']     = 8.0
   pars['cap2']     = 8.08e6
   pars['gama_apm'] = 4.0e-2
-  #pars['beta_apm'] = 1.33e-2 #sobreviventes
-  pars['beta_apm'] = 1.51e-2 #nao sobreviventes
-  #pars['beta_tke'] = 3.5e-6 #sobreviventes
-  pars['beta_tke'] = 1.0e-6 #nao sobreviventes
+  pars['beta_apm'] = 1.33e-2 #sobreviventes
+  #pars['beta_apm'] = 1.51e-2 #nao sobreviventes
+  pars['beta_tke'] = 3.5e-6 #sobreviventes
+  #pars['beta_tke'] = 1.0e-6 #nao sobreviventes
   pars['alpha_th'] = 2.17e-4
   pars['beta_th']  = 1.8e-5
   pars['pi_th']    = 1.0e-8
@@ -50,8 +50,8 @@ if __name__ == "__main__":
   pars['delta_am']  = 7.0e-2
   pars['delta_ag']  = 7.0e-2
   pars['pi_capm']  = 3.28e2
-  #pars['pi_ci']    = 6.44e-3 #sobreviventes
-  pars['pi_ci'] = 9.96e-2 #nao sobreviventes
+  pars['pi_ci']    = 6.44e-3 #sobreviventes
+  #pars['pi_ci'] = 9.96e-2 #nao sobreviventes
   pars['pi_ctke']  = 1.78e-2
   pars['gama_c']   = 7.04e2
 
@@ -101,11 +101,11 @@ if __name__ == "__main__":
   yimune_anteriores = []
 
   tt = np.array(y0_imune)
-  print(np.shape(tt))
+  #print(np.shape(tt))
   tt = tt.reshape(15,1)
 
   teste = np.hstack( ( tt, ) )
-  print(np.shape(teste))
+  #print(np.shape(teste))
 
   for i in range(len(tcv)-1):
 
@@ -114,14 +114,12 @@ if __name__ == "__main__":
     t_final = tcv[i+1] 
     t_span = [t_inicial, t_final]
 
-    print(t_span)
+    #print(t_span)
 
     #Janela de tempo para resolver o sistema imune
     tsi = np.arange(t_inicial, t_final + dt, dt) 
     nt = len(tsi) - 1
     print("Resolvendo o SISTEMA IMUNE nos tempos: ", tsi)
-
-
 
     y1_imune = resolve_imune(pars, t_span, y0_imune)    
     y0_imune = (y1_imune.y[:,-1]).copy()
@@ -130,8 +128,8 @@ if __name__ == "__main__":
     # yimune_anteriores.append(y1_imune.y[:,:])
     
     teste = np.hstack( (teste, y1_imune.y[:,:]) )
-    print(np.shape(teste))
-    print( np.shape( y1_imune.y) )
+    #print(np.shape(teste))
+    #print( np.shape( y1_imune.y) )
 
     citocina = y1_anteriores[-1]
     C = citocina[-1]
@@ -150,16 +148,16 @@ if __name__ == "__main__":
     y1cv = resolveCV(pCovid, t_final, y0cv, step = i)
     y0cv = y1cv.copy()
     
-print(yimune_anteriores)
+#print(yimune_anteriores)
 ymat = np.array( yimune_anteriores )
-print(np.shape(ymat))
+#print(np.shape(ymat))
   
 #Plotando dados Sistema Cardiovascular
 # ler os 6 arquivos e plotar todos
 
 nc = int(tf / dcv)
 for i in range(nc):
-  print(i)
+  #print(i)
   data = np.loadtxt('outputs_%02d.txt' % i)
 
   Vlv = data[:,8]
@@ -175,7 +173,7 @@ plt.tight_layout()
 plt.show()
 
 for i in range(nc):
-  print(i)
+  #print(i)
   data = np.loadtxt('outputs_%02d.txt' % i)
 
   Vlv = data[:,8]
@@ -191,11 +189,17 @@ plt.tight_layout()
 plt.show()
     
 #Plotando dados Sistema Imune:
-t = y1_imune.t
-V = y1_imune.y[0,:]
-C = y1_imune.y[14,:]
-IgG = y1_imune.y[13,:]
-IgM = y1_imune.y[12,:]
+#t = y1_imune.t
+#V = y1_imune.y[0,:]
+#C = y1_imune.y[14,:]
+#IgG = y1_imune.y[13,:]
+#IgM = y1_imune.y[12,:]
+
+t = np.linspace(0.0,30.0,6392)
+V = teste[0,:]
+C = teste[14,:]
+IgG = teste[13,:]
+IgM = teste[12,:]
 
 plt.subplot(2,2,1)
 plt.plot(t,V, color='red', label='V')
