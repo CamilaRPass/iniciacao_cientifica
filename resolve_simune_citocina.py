@@ -51,7 +51,7 @@ def modelo(t,y,p):
 # -----------------------------------------------------------------------------
 
 def resolve_imune(pars,ts,y0):
-    print(ts)
+    #print(ts)
     # ts = (0, 5)
     sol = solve_ivp(modelo, ts, y0, args=(pars,) )#, method='Radau')
     return sol
@@ -72,11 +72,11 @@ if __name__ == "__main__":
     pars['cap2']     = 8.08e6
     pars['gama_apm'] = 4.0e-2
 
-    pars['beta_apm'] = 1.33e-2 #sobreviventes
-    # pars['beta_apm'] = 1.51e-2 #nao sobreviventes
+    #pars['beta_apm'] = 1.33e-2 #sobreviventes
+    pars['beta_apm'] = 1.51e-2 #nao sobreviventes
 
-    pars['beta_tke'] = 3.5e-6 #sobreviventes
-    # pars['beta_tke'] = 1.0e-6 #nao sobreviventes
+    #pars['beta_tke'] = 3.5e-6 #sobreviventes
+    pars['beta_tke'] = 1.0e-6 #nao sobreviventes
 
     pars['alpha_th'] = 2.17e-4
     pars['beta_th']  = 1.8e-5
@@ -103,8 +103,8 @@ if __name__ == "__main__":
     pars['delta_ag']  = 7.0e-2
     pars['pi_capm']  = 3.28e2
 
-    pars['pi_ci']    = 6.44e-3 #sobreviventes
-    # pars['pi_ci'] = 9.96e-2 #nao sobreviventes
+    #pars['pi_ci']    = 6.44e-3 #sobreviventes
+    pars['pi_ci'] = 9.96e-2 #nao sobreviventes
 
     pars['pi_ctke']  = 1.78e-2
     pars['gama_c']   = 7.04e2

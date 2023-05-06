@@ -165,11 +165,12 @@ for i in range(nc):
   Vrv = data[:,7]
   Prv = data[:,15]
 
-  plt.plot(Vlv, Plv) 
+  plt.plot(Vlv, Plv, label ='Janela %2d' % (i+1)) 
 
 plt.xlabel('Vlv [mL]')
 plt.ylabel('Plv[mmHg]')
 plt.tight_layout()
+plt.legend()
 plt.show()
 
 for i in range(nc):
@@ -181,11 +182,12 @@ for i in range(nc):
   Vrv = data[:,7]
   Prv = data[:,15]
 
-  plt.plot(Vrv, Prv) 
+  plt.plot(Vrv, Prv, label ='Janela %2d' % (i+1)) 
 
 plt.xlabel('Vrv [mL]')
 plt.ylabel('Prv[mmHg]')
 plt.tight_layout()
+plt.legend()
 plt.show()
     
 #Plotando dados Sistema Imune:
