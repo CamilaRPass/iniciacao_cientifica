@@ -4,6 +4,99 @@ from scipy.integrate import odeint
 from scipy.integrate import solve_ivp
 
 # -----------------------------------------------------------------------------
+
+def imune_init_cond():
+
+    V0   = 61.0  # copies/mL
+    Ap0  = 1.0e6 # cells/mL
+    ApM0 = 0.0   # cells/mL
+    I0   = 0.0   # cells/mL
+    ThN0 = 1.0e6 # cells/mL
+    ThE0 = 0.0   # cells/mL
+    TkN0 = 5.0e5 # cells/mL
+    TkE0 = 0.0   # cells/mL
+    B0   = 2.5e5 # cells/mL
+    Ps0  = 0.0   # cells/mL
+    Pl0  = 0.0   # cells/mL
+    Bm0  = 0.0   # cells/mL
+    IgM0 = 0.0   # S/CO
+    IgG0 = 0.0   # S/CO
+    C0   = 0.0   # pg/mL
+
+    y0_imune = [V0, Ap0, ApM0, I0, ThN0, 
+        ThE0, TkN0, TkE0, B0, Ps0, 
+        Pl0, Bm0, IgM0, IgG0, C0]
+
+    return y0_imune
+
+# -----------------------------------------------------------------------------
+
+def imune_parameters(caso=0):
+
+    # caso 0: sobrevivente
+    # caso 1: nao-sobrevivente
+
+    # parametros sistema imune
+    pars = {}
+    pars['pi_v']     = 1.47
+    pars['kv1']      = 9.82e-3
+    pars['kv2']      = 6.10e-5
+    pars['kv3']      = 6.45e-2
+    pars['alpha_ap'] = 1.0
+    pars['beta_ap']  = 1.79e-1
+    pars['cap1']     = 8.0
+    pars['cap2']     = 8.08e6
+    pars['gama_apm'] = 4.0e-2
+
+    if(caso==0):
+        pars['beta_apm'] = 1.33e-2 #sobreviventes
+    elif(caso==1):
+        pars['beta_apm'] = 1.51e-2 #nao sobreviventes
+
+    if(caso==0):
+        pars['beta_tke'] = 3.5e-6 #sobreviventes  
+    elif(caso==1):
+        pars['beta_tke'] = 1.0e-6 #nao sobreviventes
+
+    pars['alpha_th'] = 2.17e-4
+    pars['beta_th']  = 1.8e-5
+    pars['pi_th']    = 1.0e-8
+    pars['delta_th']  = 3.0e-1
+    pars['alpha_tk'] = 1.0
+    pars['beta_tk']  = 1.43e-5
+    pars['pi_tk']    = 1.0e-8
+    #pars['delta_tk']  = 3.0e-1
+    pars['delta_tk']  = 3.0e-2
+    #pars['alpha_b']  = 3.58e2
+    pars['alpha_b']  = 3.578236584 # correcao Ruy
+    pars['pi_b1']    = 8.98e-5
+    pars['pi_b2']    = 1.27e-8
+    pars['beta_ps']  = 6.0e-6
+    pars['beta_pl']  = 5.0e-6
+    pars['beta_bm']  = 1.0e-6
+    pars['delta_ps']  = 2.5
+    pars['delta_pl']  = 3.5e-1
+    pars['delta_bm']  = 9.75e-4
+    pars['pi_bm1']   = 1.0e-5
+    pars['pi_bm2']   = 2.5e3
+    pars['pi_ps']    = 8.7e-2
+    pars['pi_pl']    = 1.0e-3
+    pars['delta_am']  = 7.0e-2
+    pars['delta_ag']  = 7.0e-2
+    pars['pi_capm']  = 3.28e2
+
+    if(caso==0):
+        pars['pi_ci'] = 6.44e-3 #sobreviventes
+    elif(caso==1):
+        pars['pi_ci'] = 9.96e-2 #nao sobreviventes
+
+    pars['pi_ctke']  = 1.78e-2
+    pars['gama_c']   = 7.04e2
+
+    return pars
+
+# -----------------------------------------------------------------------------
+
 def modelo(t,y,p):
 
     V   = y[0]
@@ -48,6 +141,7 @@ def modelo(t,y,p):
             dPldt, dBmdt,  dIgMdt,  dIgGdt, dCdt]
 
     return dydt
+    
 # -----------------------------------------------------------------------------
 
 def resolve_imune(pars,ts,y0):
@@ -59,85 +153,15 @@ def resolve_imune(pars,ts,y0):
 # -----------------------------------------------------------------------------
 
 if __name__ == "__main__":
-
-    # parametros
-    pars = {}
-    pars['pi_v']     = 1.47
-    pars['kv1']      = 9.82e-3
-    pars['kv2']      = 6.10e-5
-    pars['kv3']      = 6.45e-2
-    pars['alpha_ap'] = 1.0
-    pars['beta_ap']  = 1.79e-1
-    pars['cap1']     = 8.0
-    pars['cap2']     = 8.08e6
-    pars['gama_apm'] = 4.0e-2
-
-    #pars['beta_apm'] = 1.33e-2 #sobreviventes
-    pars['beta_apm'] = 1.51e-2 #nao sobreviventes
-
-    #pars['beta_tke'] = 3.5e-6 #sobreviventes
-    pars['beta_tke'] = 1.0e-6 #nao sobreviventes
-
-    pars['alpha_th'] = 2.17e-4
-    pars['beta_th']  = 1.8e-5
-    pars['pi_th']    = 1.0e-8
-    pars['delta_th']  = 3.0e-1
-    pars['alpha_tk'] = 1.0
-    pars['beta_tk']  = 1.43e-5
-    pars['pi_tk']    = 1.0e-8
-    pars['delta_tk']  = 3.0e-2 #pars['delta_tk']  = 3.0e-1    
-    pars['alpha_b']  = 3.578236584 #pars['alpha_b']  = 3.58e2
-    pars['pi_b1']    = 8.98e-5
-    pars['pi_b2']    = 1.27e-8
-    pars['beta_ps']  = 6.0e-6
-    pars['beta_pl']  = 5.0e-6
-    pars['beta_bm']  = 1.0e-6
-    pars['delta_ps']  = 2.5
-    pars['delta_pl']  = 3.5e-1
-    pars['delta_bm']  = 9.75e-4
-    pars['pi_bm1']   = 1.0e-5
-    pars['pi_bm2']   = 2.5e3
-    pars['pi_ps']    = 8.7e-2
-    pars['pi_pl']    = 1.0e-3
-    pars['delta_am']  = 7.0e-2
-    pars['delta_ag']  = 7.0e-2
-    pars['pi_capm']  = 3.28e2
-
-    #pars['pi_ci']    = 6.44e-3 #sobreviventes
-    pars['pi_ci'] = 9.96e-2 #nao sobreviventes
-
-    pars['pi_ctke']  = 1.78e-2
-    pars['gama_c']   = 7.04e2
-
-    # -----------------------------------------------------------------------------
-
-    # condicoes Iniciais 
-    V0   = 61.0  # copies/mL
-    Ap0  = 1.0e6 # cells/mL
-    ApM0 = 0.0   # cells/mL
-    I0   = 0.0   # cells/mL
-    ThN0 = 1.0e6 # cells/mL
-    ThE0 = 0.0   # cells/mL
-    TkN0 = 5.0e5 # cells/mL
-    TkE0 = 0.0   # cells/mL
-    B0   = 2.5e5 # cells/mL
-    Ps0  = 0.0   # cells/mL
-    Pl0  = 0.0   # cells/mL
-    Bm0  = 0.0   # cells/mL
-    IgM0 = 0.0   # S/CO
-    IgG0 = 0.0   # S/CO
-    C0   = 0.0   # pg/mL
-
+    
+    pars = imune_parameters(caso=0)
+    y0_imune = imune_init_cond()
+   
     # adiciona algumas condicoes iniciais nos parametros
-    pars['Ap0']  = Ap0
-    pars['ThN0'] = ThN0
-    pars['TkN0'] = TkN0
-    pars['B0']   = B0
-
-    y0_imune = [V0, Ap0, ApM0, I0, ThN0, 
-        ThE0, TkN0, TkE0, B0, Ps0, 
-        Pl0, Bm0, IgM0, IgG0, C0]
-
+    pars['Ap0']  = y0_imune[1] # Ap0
+    pars['ThN0'] = y0_imune[4] # ThN0
+    pars['TkN0'] = y0_imune[6] # TkN0
+    pars['B0']   = y0_imune[8] # B0
 
     # tempo de simulacao
     tf = 35.0 #dias
