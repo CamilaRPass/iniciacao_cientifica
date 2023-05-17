@@ -20,10 +20,13 @@ if __name__ == "__main__":
   pars['cap1']     = 8.0
   pars['cap2']     = 8.08e6
   pars['gama_apm'] = 4.0e-2
-  pars['beta_apm'] = 1.33e-2 #sobreviventes
-  #pars['beta_apm'] = 1.51e-2 #nao sobreviventes
-  pars['beta_tke'] = 3.5e-6 #sobreviventes
-  #pars['beta_tke'] = 1.0e-6 #nao sobreviventes
+  
+  # pars['beta_apm'] = 1.33e-2 #sobreviventes
+  pars['beta_apm'] = 1.51e-2 #nao sobreviventes
+
+  # pars['beta_tke'] = 3.5e-6 #sobreviventes  
+  pars['beta_tke'] = 1.0e-6 #nao sobreviventes
+
   pars['alpha_th'] = 2.17e-4
   pars['beta_th']  = 1.8e-5
   pars['pi_th']    = 1.0e-8
@@ -50,8 +53,10 @@ if __name__ == "__main__":
   pars['delta_am']  = 7.0e-2
   pars['delta_ag']  = 7.0e-2
   pars['pi_capm']  = 3.28e2
-  pars['pi_ci']    = 6.44e-3 #sobreviventes
-  #pars['pi_ci'] = 9.96e-2 #nao sobreviventes
+
+  # pars['pi_ci']    = 6.44e-3 #sobreviventes
+  pars['pi_ci'] = 9.96e-2 #nao sobreviventes
+
   pars['pi_ctke']  = 1.78e-2
   pars['gama_c']   = 7.04e2
 
@@ -107,9 +112,23 @@ if __name__ == "__main__":
   teste = np.hstack( ( tt, ) )
   #print(np.shape(teste))
 
+  # CV 1
+  pCovid = {}
+  pCovid['krs'] = 1.0
+  pCovid['krp'] = 1.0 
+  pCovid['kt'] = 1.0
+  pCovid['kea'] = 1.0
+  print(pCovid)
+
+  print("Resolvendo o Modelo Cardiovascular passo: ", 0)
+  y1cv = resolveCV(pCovid, 0.0, y0cv, step = 0)
+  y0cv = y1cv.copy()
+
   for i in range(len(tcv)-1):
 
+    # -------------------------------------------------------------------------
     #Sistema Imune
+    # -------------------------------------------------------------------------
     t_inicial = tcv[i] 
     t_final = tcv[i+1] 
     t_span = [t_inicial, t_final]
@@ -119,7 +138,8 @@ if __name__ == "__main__":
     #Janela de tempo para resolver o sistema imune
     tsi = np.arange(t_inicial, t_final + dt, dt) 
     nt = len(tsi) - 1
-    print("Resolvendo o SISTEMA IMUNE nos tempos: ", tsi)
+    
+    print("Resolvendo o Modelo do Sistema Imune nos tempos: ", tsi)
 
     y1_imune = resolve_imune(pars, t_span, y0_imune)    
     y0_imune = (y1_imune.y[:,-1]).copy()
@@ -133,19 +153,21 @@ if __name__ == "__main__":
 
     citocina = y1_anteriores[-1]
     C = citocina[-1]
-    print('Citocina',C)
+    print(' Citocina',C)
     
     #Calcula parametros do covid
-    Cmax = 7 #pg/mL
-    pCovid = {}
+    Cmax = 12 #pg/mL
     pCovid['krs'] = 1.0
     pCovid['krp'] = 1.0 + C/Cmax * 1.75 #resistencia pulmonar
     pCovid['kt'] = 1.0 - C/Cmax * 0.25 #frequencia cardiaca
     pCovid['kea'] = 1.0 - C/Cmax * 0.3 #elastancia
-    print(pCovid)
+    print(' ', pCovid)
 
+    # -------------------------------------------------------------------------
     #Sistema CV
-    y1cv = resolveCV(pCovid, t_final, y0cv, step = i)
+    # -------------------------------------------------------------------------
+    print("Resolvendo o Modelo Cardiovascular passo: ", i+1)
+    y1cv = resolveCV(pCovid, t_final, y0cv, step = i+1)
     y0cv = y1cv.copy()
     
 #print(yimune_anteriores)
@@ -156,7 +178,7 @@ ymat = np.array( yimune_anteriores )
 # ler os 6 arquivos e plotar todos
 
 nc = int(tf / dcv)
-for i in range(nc):
+for i in range(nc+1):
   #print(i)
   data = np.loadtxt('outputs_%02d.txt' % i)
 
@@ -168,7 +190,7 @@ for i in range(nc):
   plt.plot(Vlv, Plv, label ='Janela %2d' % (i+1)) 
 
 plt.xlabel('Vlv [mL]')
-plt.ylabel('Plv[mmHg]')
+plt.ylabel('Plv [mmHg]')
 plt.tight_layout()
 plt.legend()
 plt.show()
@@ -185,7 +207,7 @@ for i in range(nc):
   plt.plot(Vrv, Prv, label ='Janela %2d' % (i+1)) 
 
 plt.xlabel('Vrv [mL]')
-plt.ylabel('Prv[mmHg]')
+plt.ylabel('Prv [mmHg]')
 plt.tight_layout()
 plt.legend()
 plt.show()
@@ -197,7 +219,8 @@ plt.show()
 #IgG = y1_imune.y[13,:]
 #IgM = y1_imune.y[12,:]
 
-t = np.linspace(0.0,30.0,6392)
+nsize = np.shape(teste)[1]
+t = np.linspace(0.0,tf,nsize)
 V = teste[0,:]
 C = teste[14,:]
 IgG = teste[13,:]
@@ -205,41 +228,40 @@ IgM = teste[12,:]
 
 plt.subplot(2,2,1)
 plt.plot(t,V, color='red', label='V')
-plt.xlabel('Time (days)')
-plt.ylabel('Viremia(copies/mL)')
+plt.xlabel('Time [days]')
+plt.ylabel('Viremia [copies/mL]')
 plt.legend()
-plt.ylim(1,1e8)
+# plt.ylim(1,1e8)
 plt.yscale('log')
 plt.grid()
 
 plt.subplot(2,2,2)
 plt.plot(t,C, color='blue', label='C')
-plt.xlabel('Time (days)')
-plt.ylabel('Cytokines(pg/mL)')
+plt.xlabel('Time [days]')
+plt.ylabel('Cytokines [pg/mL]')
 plt.legend()
-plt.ylim(0,35)
+# plt.ylim(0,35)
 plt.grid()
 
 plt.subplot(2,2,3)
 plt.plot(t,IgG, color='orange', label='IgG')
-plt.xlabel('Time (days)')
-plt.ylabel('IgG (S/CO)')
+plt.xlabel('Time [days]')
+plt.ylabel('IgG [S/CO]')
 plt.legend()
 plt.yscale('log', base=2)
-plt.ylim(2e-1,2e6)
+plt.ylim(1e-3,2**7)
 plt.grid()
 
 plt.subplot(2,2,4)
 plt.plot(t,IgM, color='black', label='IgM')
-plt.xlabel('Time (days)')
-plt.ylabel('IgM (S/CO)')
+plt.xlabel('Time [days]')
+plt.ylabel('IgM [S/CO]')
 plt.legend()
 plt.yscale('log', base=2)
-plt.ylim(2e-1,2e6)
+plt.ylim(1e-3,2**6)
 plt.grid()
 
 plt.tight_layout()
 plt.show()
 
-    
-    
+# end
