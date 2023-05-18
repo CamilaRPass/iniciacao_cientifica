@@ -38,7 +38,11 @@ def imune_parameters(caso=0):
 
     # parametros sistema imune
     pars = {}
-    pars['pi_v']     = 1.47
+    if(caso == 0):
+        pars['pi_v']     = 1.47
+    elif(caso == 1):
+        pars['pi_v']     = 1.4742055035646986
+
     pars['kv1']      = 9.82e-3
     pars['kv2']      = 6.10e-5
     pars['kv3']      = 6.45e-2
@@ -68,7 +72,12 @@ def imune_parameters(caso=0):
     #pars['delta_tk']  = 3.0e-1
     pars['delta_tk']  = 3.0e-2
     #pars['alpha_b']  = 3.58e2
-    pars['alpha_b']  = 3.578236584 # correcao Ruy
+
+    if(caso==0):
+        pars['alpha_b']  = 3.578236584 # correcao Ruy
+    elif(caso==1):
+        pars['alpha_b']  = 3.578236584371140339e+2
+
     pars['pi_b1']    = 8.98e-5
     pars['pi_b2']    = 1.27e-8
     pars['beta_ps']  = 6.0e-6
