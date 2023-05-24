@@ -46,7 +46,7 @@ def CalcOutputs(k,t,T,psa,psv,ppa,ppv,Vlv,plv,Vrv,prv,id,kt):
     LV_SV = LV_EDV-LV_ESV
     LV_EF = (LV_SV/LV_EDV)*100
     LV_Pmax = plv[k:].max()
-    LV_CO = (LV_SV/T*kt)*60.0
+    LV_CO = (LV_SV*(60.0/T*kt))
 
     # Right Ventricule
     RV_EDV = Vrv[k:].max()
@@ -54,7 +54,7 @@ def CalcOutputs(k,t,T,psa,psv,ppa,ppv,Vlv,plv,Vrv,prv,id,kt):
     RV_SV = RV_EDV - RV_ESV
     RV_EF = (RV_SV/RV_EDV)*100
     RV_Pmax = prv[k:].max()
-    RV_CO = (RV_SV/T*kt)*60.0
+    RV_CO = (RV_SV*(60.0/T*kt))
 
     #Salvamento de dados
     path = 'CalcOutputs/'
@@ -67,6 +67,57 @@ def CalcOutputs(k,t,T,psa,psv,ppa,ppv,Vlv,plv,Vrv,prv,id,kt):
     hdr = "Psa_min, Psa_max, Psa_mean, Psv_min, Psv_max, Psv_mean, Ppa_min, Ppa_max, Ppa_mean, Ppv_min, Ppv_max, Ppv_mean, Plv_min, Plv_max, Plv_mean, LV_EDV, LV_ESV, LV_SV, LV_EF, LV_Pmax, LV_CO, RV_EDV, RV_ESV, RV_SV, RV_EF, RV_Pmax, RV_CO"
     out = np.array([Psa_min, Psa_max, Psa_mean, Psv_min, Psv_max, Psv_mean, Ppa_min, Ppa_max, Ppa_mean, Ppv_min, Ppv_max, Ppv_mean, Plv_min, Plv_max, Plv_mean, LV_EDV, LV_ESV, LV_SV, LV_EF, LV_Pmax, LV_CO, RV_EDV, RV_ESV, RV_SV, RV_EF, RV_Pmax, RV_CO])
     np.savetxt(arq, out, header=hdr)
+
+# -----------------------------------------------------------------------------
+
+def ImprimeCalcOutputs(id):
+    arq = 'CalcOutputs/outputs' + str(id) + '.txt'
+    dados = np.loadtxt(arq)
+    
+    Q = {}
+    #Systemic Artery
+    Q['Psa_min'] = dados[0]
+    Q['Psa_max'] = dados[1]
+    Q['Psa_mean'] = dados[2]
+
+    #Systemic Vein
+    Q['Psv_min'] = dados[3]
+    Q['Psv_max'] = dados[4]
+    Q['Psv_mean'] = dados[5] 
+
+    #Pulmonary Circulation
+
+    #Pulmonary Artery
+    Q['Ppa_min'] = dados[6]
+    Q['Ppa_max'] = dados[7]
+    Q['Ppa_mean'] = dados[8]
+
+    #Pulmonary Vein
+    Q['Ppv_min'] = dados[9]
+    Q['Ppv_max'] = dados[10]
+    Q['Ppv_mean'] = dados[11]
+
+    Q['Plv_min'] = dados[12]
+    Q['Plv_max'] = dados[13]
+    Q['Plv_mean'] = dados[14]
+
+    #Left Ventricle
+    Q['LV_EDV'] = dados[15]
+    Q['LV_ESV'] = dados[16]
+    Q['LV_SV'] = dados[17]
+    Q['LV_EF'] = dados[18]
+    Q['LV_Pmax'] = dados[19]
+    Q['LV_CO'] = dados[20]
+
+    # Right Ventricule
+    Q['RV_EDV'] = dados[21]
+    Q['RV_ESV'] = dados[22]
+    Q['RV_SV'] = dados[23]
+    Q['RV_EF'] = dados[24]
+    Q['RV_Pmax'] = dados[25]
+    Q['RV_CO'] = dados[26]
+
+    print(' ', Q)
 
 # -----------------------------------------------------------------------------
 
