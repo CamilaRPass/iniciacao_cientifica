@@ -9,7 +9,7 @@ from resolve_cv import resolveCV
 if __name__ == "__main__":
 
   # parametros e condicoes iniciais do imune
-  pars = imune_parameters(caso=1)
+  pars = imune_parameters(caso=0)
   y0_imune = imune_init_cond()
 
   # adiciona algumas condicoes iniciais nos parametros
@@ -97,7 +97,7 @@ if __name__ == "__main__":
     print("Resolvendo o Modelo Cardiovascular passo: ", i+1)
     y1cv = resolveCV(pCovid, t_final, y0cv, step = i+1)
     y0cv = y1cv.copy()
-    
+   
 #print(yimune_anteriores)
 ymat = np.array( yimune_anteriores )
 #print(np.shape(ymat))
@@ -108,14 +108,17 @@ ymat = np.array( yimune_anteriores )
 nc = int(tf / dcv)
 for i in range(nc+1):
   #print(i)
-  data = np.loadtxt('outputs_%02d.txt' % i)
+  data = np.loadtxt('outputs_%2d.txt' % i)
 
   Vlv = data[:,8]
   Plv = data[:,16]
   Vrv = data[:,7]
   Prv = data[:,15]
 
-  plt.plot(Vlv, Plv, label ='Janela %2d' % (i+1)) 
+  if(i==0):
+    plt.plot(Vlv, Plv, label ='Paciente normal') 
+  else:
+    plt.plot(Vlv, Plv, label ='Janela %2d' % (i))
 
 plt.xlabel('Vlv [mL]')
 plt.ylabel('Plv [mmHg]')
@@ -123,16 +126,19 @@ plt.tight_layout()
 plt.legend()
 plt.show()
 
-for i in range(nc):
+for i in range(nc+1):
   #print(i)
-  data = np.loadtxt('outputs_%02d.txt' % i)
+  data = np.loadtxt('outputs_%2d.txt' % i)
 
   Vlv = data[:,8]
   Plv = data[:,16]
   Vrv = data[:,7]
   Prv = data[:,15]
 
-  plt.plot(Vrv, Prv, label ='Janela %2d' % (i+1)) 
+  if(i==0):
+    plt.plot(Vrv, Prv, label ='Paciente normal')
+  else:
+     plt.plot(Vrv, Prv, label ='Janela %2d' % (i))
 
 plt.xlabel('Vrv [mL]')
 plt.ylabel('Prv [mmHg]')

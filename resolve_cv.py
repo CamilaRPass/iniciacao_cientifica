@@ -347,7 +347,7 @@ def resolveCV(p, t, y0, step = 0):
                          #psa,psv,ppa,ppv,pra,pla,prv,plv, 
                          #Era,Ela,Erv,Elv]))
 
-    arq_out = 'outputs_%02d.txt' % step          
+    arq_out = 'outputs_%2d.txt' % step          
     np.savetxt(arq_out, 
             np.transpose([t[k:], Vsa[k:], Vsv[k:], Vpa[k:], Vpv[k:],Vra[k:],Vla[k:],Vrv[k:],Vlv[k:],
                              psa[k:],psv[k:],ppa[k:],ppv[k:],pra[k:],pla[k:],prv[k:],plv[k:], 
