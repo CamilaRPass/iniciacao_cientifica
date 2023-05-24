@@ -10,16 +10,35 @@ from math import pi, cos
 from resolve_cv import *
 
 # -----------------------------------------------------------------------------
-def CalcOutputsReturn(k,t,T,psa,ppa,ppv,Vlv,plv,Vrv,prv,id):
+def CalcOutputs(k,t,T,psa,psv,ppa,ppv,Vlv,plv,Vrv,prv,id,kt):
 
     # Systemic Circulation
+    
+    #Systemic Artery
     Psa_min = psa[k:].min()
     Psa_max = psa[k:].max()
     Psa_mean = (1.0/T)*np.trapz(psa[k:],t[k:])
 
+    #Systemic Vein
+    Psv_min = psv[k:].min()
+    Psv_max = psv[k:].max()
+    Psv_mean = (1.0/T)*np.trapz(psv[k:],t[k:])   
+
     #Pulmonary Circulation
-    Pmean = (1.0/T)*np.trapz(ppa[k:],t[k:])
-    PPVmean = (1.0/T)*np.trapz(ppv[k:],t[k:])
+
+    #Pulmonary Artery
+    Ppa_min = ppa[k:].min()
+    Ppa_max = ppa[k:].max()
+    Ppa_mean = (1.0/T)*np.trapz(ppa[k:],t[k:])
+
+    #Pulmonary Vein
+    Ppv_min = ppv[k:].min()
+    Ppv_max = ppv[k:].max()
+    Ppv_mean = (1.0/T)*np.trapz(ppv[k:],t[k:])
+
+    Plv_min = plv[k:].min()
+    Plv_max = plv[k:].max()
+    Plv_mean = (1.0/T)*np.trapz(plv[k:],t[k:])
 
     #Left Ventricle
     LV_EDV = Vlv[k:].max()
@@ -27,6 +46,7 @@ def CalcOutputsReturn(k,t,T,psa,ppa,ppv,Vlv,plv,Vrv,prv,id):
     LV_SV = LV_EDV-LV_ESV
     LV_EF = (LV_SV/LV_EDV)*100
     LV_Pmax = plv[k:].max()
+    LV_CO = (LV_SV/T*kt)*60.0
 
     # Right Ventricule
     RV_EDV = Vrv[k:].max()
@@ -34,6 +54,7 @@ def CalcOutputsReturn(k,t,T,psa,ppa,ppv,Vlv,plv,Vrv,prv,id):
     RV_SV = RV_EDV - RV_ESV
     RV_EF = (RV_SV/RV_EDV)*100
     RV_Pmax = prv[k:].max()
+    RV_CO = (RV_SV/T*kt)*60.0
 
     #Salvamento de dados
     path = 'CalcOutputs/'
@@ -43,8 +64,8 @@ def CalcOutputsReturn(k,t,T,psa,ppa,ppv,Vlv,plv,Vrv,prv,id):
    
     arq =  path + 'outputs' + str(id) + '.txt'
     
-    hdr = "Psa_min, Psa_max, Psa_mean, Pmean, PPVmean, LV_EDV, LV_ESV, LV_SV, LV_EF, LV_Pmax, RV_EDV, RV_ESV, RV_SV, RV_EF, RV_Pmax"
-    out = np.array([Psa_min, Psa_max, Psa_mean, Pmean, PPVmean, LV_EDV, LV_ESV, LV_SV, LV_EF, LV_Pmax, RV_EDV, RV_ESV, RV_SV, RV_EF, RV_Pmax])
+    hdr = "Psa_min, Psa_max, Psa_mean, Psv_min, Psv_max, Psv_mean, Ppa_min, Ppa_max, Ppa_mean, Ppv_min, Ppv_max, Ppv_mean, Plv_min, Plv_max, Plv_mean, LV_EDV, LV_ESV, LV_SV, LV_EF, LV_Pmax, LV_CO, RV_EDV, RV_ESV, RV_SV, RV_EF, RV_Pmax, RV_CO"
+    out = np.array([Psa_min, Psa_max, Psa_mean, Psv_min, Psv_max, Psv_mean, Ppa_min, Ppa_max, Ppa_mean, Ppv_min, Ppv_max, Ppv_mean, Plv_min, Plv_max, Plv_mean, LV_EDV, LV_ESV, LV_SV, LV_EF, LV_Pmax, LV_CO, RV_EDV, RV_ESV, RV_SV, RV_EF, RV_Pmax, RV_CO])
     np.savetxt(arq, out, header=hdr)
 
 # -----------------------------------------------------------------------------

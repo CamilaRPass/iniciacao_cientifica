@@ -11,6 +11,7 @@ from scipy.integrate import odeint
 from math import pi, cos
 
 from functions import *
+from functions import CalcOutputs
 
 # -----------------------------------------------------------------------------
 
@@ -351,7 +352,7 @@ def resolveCV(p, t, y0, step = 0):
                              psa[k:],psv[k:],ppa[k:],ppv[k:],pra[k:],pla[k:],prv[k:],plv[k:], 
                              Era[k:],Ela[k:],Erv[k:],Elv[k:]]))
     
-    #CalcOutputsReturn(k,t,T,psa,ppa,ppv,Vlv,plv,Vrv,prv,step)
+    CalcOutputs(k,t,T,psa,psv,ppa,ppv,Vlv,plv,Vrv,prv,step,kT)
     #PlotAll(t[k:],plv[k:],prv[k:],pla[k:],pra[k:],psa[k:],psv[k:],ppa[k:],ppv[k:],path)
     #PlotElastances(t[k:],Elv[k:],Ela[k:],Erv[k:],Era[k:],path)
     #PlotPVLoops(Vlv[k:],plv[k:],Vrv[k:],prv[k:],step)  
