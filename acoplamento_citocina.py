@@ -9,7 +9,7 @@ from resolve_cv import resolveCV
 if __name__ == "__main__":
 
   # parametros e condicoes iniciais do imune
-  pars = imune_parameters(caso=0)
+  pars = imune_parameters(caso=1)
   y0_imune = imune_init_cond()
 
   # adiciona algumas condicoes iniciais nos parametros
@@ -124,6 +124,8 @@ plt.xlabel('Vlv [mL]')
 plt.ylabel('Plv [mmHg]')
 plt.tight_layout()
 plt.legend()
+plt.title('Pressão x Volume do ventículo esquerdo')
+plt.savefig('PVLoops_Left')
 plt.show()
 
 for i in range(nc+1):
@@ -144,6 +146,8 @@ plt.xlabel('Vrv [mL]')
 plt.ylabel('Prv [mmHg]')
 plt.tight_layout()
 plt.legend()
+plt.title('Pressão x Volume do ventículo direito')
+plt.savefig('PVLoops_Right')
 plt.show()
     
 #Plotando dados Sistema Imune:
@@ -162,8 +166,8 @@ IgM = teste[12,:]
 
 plt.subplot(2,2,1)
 plt.plot(t,np.log10(V+1), color='red', label='V')
-plt.xlabel('Time [days]')
-plt.ylabel('Viremia [copies/mL]')
+plt.xlabel('Tempo [dias]')
+plt.ylabel('Viremia [cópias/mL]')
 plt.legend()
 #plt.ylim(1,1.0e8)
 #plt.yscale('log')
@@ -171,15 +175,15 @@ plt.grid()
 
 plt.subplot(2,2,2)
 plt.plot(t,C, color='blue', label='C')
-plt.xlabel('Time [days]')
-plt.ylabel('Cytokines [pg/mL]')
+plt.xlabel('Tempo [dias]')
+plt.ylabel('Citocinas [pg/mL]')
 plt.legend()
 #plt.ylim(0.0,30.0)
 plt.grid()
 
 plt.subplot(2,2,3)
 plt.plot(t,np.log2(IgG+1), color='orange', label='IgG')
-plt.xlabel('Time [days]')
+plt.xlabel('Tempo [dias]')
 plt.ylabel('IgG [S/CO]')
 plt.legend()
 #plt.yscale('log', base=2)
@@ -188,7 +192,7 @@ plt.grid()
 
 plt.subplot(2,2,4)
 plt.plot(t,np.log2(IgM+1), color='black', label='IgM')
-plt.xlabel('Time [days]')
+plt.xlabel('Tempo [dias]')
 plt.ylabel('IgM [S/CO]')
 plt.legend()
 #plt.yscale('log', base=2)
@@ -196,6 +200,7 @@ plt.legend()
 plt.grid()
 
 plt.tight_layout()
+plt.savefig('Imune_acoplamento')
 plt.show()
 
 # end
