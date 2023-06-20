@@ -1,5 +1,5 @@
 ﻿# Iniciação Científica - FAPEMIG
  
- Projeto: Análise de um modelo acoplado do sistema cardiovascular e imunológico considerando os efeitos da COVID-19 e miocardite.
+ Projeto: Um modelo acoplado do sistema cardiovascular e imunológico considerando os efeitos da COVID-19.
  
  Orientador: Bernardo Martins Rocha 
