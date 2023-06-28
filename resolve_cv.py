@@ -11,8 +11,8 @@ from scipy.integrate import odeint
 from math import pi, cos
 
 from functions import *
-from functions import CalcOutputs
-from functions import ImprimeCalcOutputs
+#from functions import CalcOutputs
+#from functions import ImprimeCalcOutputs
 
 # -----------------------------------------------------------------------------
 
@@ -397,7 +397,7 @@ if __name__ == "__main__":
     pars, y0 = ReadParsInit(filename,kRs,kRp,kEa,kT)
 
         
-    resolveCV(pars,0,y0)
+    #resolveCV(pars,0,y0)
 
 
 

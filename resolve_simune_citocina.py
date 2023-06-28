@@ -108,7 +108,11 @@ def imune_parameters(caso=0):
 
 def modelo(t,y,p):
 
-    V   = y[0]
+    if(y[0] < 28):
+        V = 0
+    else: 
+        V   = y[0]
+        
     Ap  = y[1]
     ApM = y[2]
     I   = y[3]

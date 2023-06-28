@@ -9,7 +9,7 @@ from resolve_cv import resolveCV
 if __name__ == "__main__":
 
   # parametros e condicoes iniciais do imune
-  pars = imune_parameters(caso=1)
+  pars = imune_parameters(caso=0)
   y0_imune = imune_init_cond()
 
   # adiciona algumas condicoes iniciais nos parametros
@@ -22,7 +22,7 @@ if __name__ == "__main__":
   y0cv = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 
   # tempo total de simulacao do acoplamento
-  tf = 30.0 #dias
+  tf = 120.0 #dias
   dt = 1.0 #dia 
   N = int(tf/dt)
 
@@ -125,7 +125,7 @@ plt.ylabel('Plv [mmHg]')
 plt.tight_layout()
 plt.legend()
 plt.title('Pressão x Volume do ventículo esquerdo')
-plt.savefig('PVLoops_Left')
+plt.savefig('pv_loop_left')
 plt.show()
 
 for i in range(nc+1):
@@ -147,7 +147,7 @@ plt.ylabel('Prv [mmHg]')
 plt.tight_layout()
 plt.legend()
 plt.title('Pressão x Volume do ventículo direito')
-plt.savefig('PVLoops_Right')
+plt.savefig('pv_loop_right')
 plt.show()
     
 #Plotando dados Sistema Imune:
@@ -200,7 +200,7 @@ plt.legend()
 plt.grid()
 
 plt.tight_layout()
-plt.savefig('Imune_acoplamento')
+plt.savefig('imune_acoplamento')
 plt.show()
 
 # end
