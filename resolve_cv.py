@@ -277,10 +277,10 @@ def resolveCV(p, t, y0, step = 0):
     filename = 'paciente-normotensive.xlsx'
     #path = 'outputs/'
 
-    kT  = p['kt']   # heart rate changes
-    kEa = p['kea']  # elastance changes
-    kRs = p['krs']  # systemic resistance changes
-    kRp = p['krp']  # pulmonary resistance changes
+    #kT  = p['kt']   # heart rate changes
+    #kEa = p['kea']  # elastance changes
+    #kRs = p['krs']  # systemic resistance changes
+    #kRp = p['krp']  # pulmonary resistance changes
 
     pars, y0 = ReadParsInit(filename,kRs,kRp,kEa,kT)
     # print(kRs,kRp,kEa,kT)    
@@ -397,7 +397,7 @@ if __name__ == "__main__":
     pars, y0 = ReadParsInit(filename,kRs,kRp,kEa,kT)
 
         
-    #resolveCV(pars,0,y0)
+    resolveCV(pars,0,y0)
 
 
 
