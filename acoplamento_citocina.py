@@ -108,7 +108,7 @@ ymat = np.array( yimune_anteriores )
 nc = int(tf / dcv)
 for i in range(nc+1):
   #print(i)
-  data = np.loadtxt('outputs_%2d.txt' % i)
+  data = np.loadtxt('outputs_cv_%2d.txt' % i)
 
   Vlv = data[:,8]
   Plv = data[:,16]
@@ -130,7 +130,7 @@ plt.show()
 
 for i in range(nc+1):
   #print(i)
-  data = np.loadtxt('outputs_%2d.txt' % i)
+  data = np.loadtxt('outputs_cv_%2d.txt' % i)
 
   Vlv = data[:,8]
   Plv = data[:,16]
@@ -163,6 +163,9 @@ V = teste[0,:]
 C = teste[14,:]
 IgG = teste[13,:]
 IgM = teste[12,:]
+
+dados_im = np.vstack( (t.reshape((1,nsize)), teste) )
+np.savetxt("outputs_imune.txt", dados_im)
 
 plt.subplot(2,2,1)
 plt.plot(t,np.log10(V+1), color='red', label='V')

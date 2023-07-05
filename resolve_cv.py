@@ -277,10 +277,10 @@ def resolveCV(p, t, y0, step = 0):
     filename = 'paciente-normotensive.xlsx'
     #path = 'outputs/'
 
-    #kT  = p['kt']   # heart rate changes
-    #kEa = p['kea']  # elastance changes
-    #kRs = p['krs']  # systemic resistance changes
-    #kRp = p['krp']  # pulmonary resistance changes
+    kT  = p['kt']   # heart rate changes
+    kEa = p['kea']  # elastance changes
+    kRs = p['krs']  # systemic resistance changes
+    kRp = p['krp']  # pulmonary resistance changes
 
     pars, y0 = ReadParsInit(filename,kRs,kRp,kEa,kT)
     # print(kRs,kRp,kEa,kT)    
@@ -347,7 +347,7 @@ def resolveCV(p, t, y0, step = 0):
                          #psa,psv,ppa,ppv,pra,pla,prv,plv, 
                          #Era,Ela,Erv,Elv]))
 
-    arq_out = 'outputs_%2d.txt' % step          
+    arq_out = 'outputs_cv_%2d.txt' % step          
     np.savetxt(arq_out, 
             np.transpose([t[k:], Vsa[k:], Vsv[k:], Vpa[k:], Vpv[k:],Vra[k:],Vla[k:],Vrv[k:],Vlv[k:],
                              psa[k:],psv[k:],ppa[k:],ppv[k:],pra[k:],pla[k:],prv[k:],plv[k:], 
