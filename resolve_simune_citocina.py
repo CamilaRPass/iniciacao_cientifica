@@ -158,9 +158,7 @@ def modelo(t,y,p):
 # -----------------------------------------------------------------------------
 
 def resolve_imune(pars,ts,y0):
-    #print(ts)
-    # ts = (0, 5)
-    sol = solve_ivp(modelo, ts, y0, args=(pars,) )#, method='Radau')
+    sol = solve_ivp(modelo, ts, y0, args=(pars,) )#method='Radau')
     return sol
 
 # -----------------------------------------------------------------------------
@@ -177,15 +175,13 @@ if __name__ == "__main__":
     pars['B0']   = y0_imune[8] # B0
 
     # tempo de simulacao
-    tf = 35.0 #dias
+    tf = 120.0 #dias
     dt = 0.01
     N = int(tf/dt)
     t = np.linspace(0,tf,N)
 
     tspan = (0.0, tf)
 
-    #sol = odeint(modelo, y0, t, args=(pars,))
-    #sol = solve_ivp(modelo, [0, tf], y0, args=(pars,), method='Radau')
     sol = resolve_imune(pars,tspan,y0_imune)
 
     t = sol.t
@@ -206,38 +202,31 @@ if __name__ == "__main__":
     C   = sol.y[14,:]
 
     plt.subplot(2,2,1)
-    plt.plot(t,V, color='red', label='V')
-    plt.xlabel('Time (days)')
-    plt.ylabel('Viremia(copies/mL)')
+    plt.plot(t,np.log10(V+1), color='red', label='V')
+    plt.xlabel('Tempo [dias]')
+    plt.ylabel('Viremia $\\log_{10}$[cópias/mL]')
     plt.legend()
-    plt.ylim(1,1e8)
-    plt.yscale('log')
     plt.grid()
 
     plt.subplot(2,2,2)
     plt.plot(t,C, color='blue', label='C')
-    plt.xlabel('Time (days)')
-    plt.ylabel('Cytokines(pg/mL)')
+    plt.xlabel('Tempo [dias]')
+    plt.ylabel('Citocinas [pg/mL]')
     plt.legend()
-    plt.ylim(0,35)
     plt.grid()
 
     plt.subplot(2,2,3)
-    plt.plot(t,IgG, color='orange', label='IgG')
-    plt.xlabel('Time (days)')
-    plt.ylabel('IgG (S/CO)')
+    plt.plot(t,np.log2(IgG+1), color='orange', label='IgG')
+    plt.xlabel('Tempo [dias]')
+    plt.ylabel('IgG $\\log_{2}$[S/CO]')
     plt.legend()
-    plt.yscale('log', base=2)
-    plt.ylim(2e-1,2e6)
     plt.grid()
 
     plt.subplot(2,2,4)
-    plt.plot(t,IgM, color='black', label='IgM')
-    plt.xlabel('Time (days)')
-    plt.ylabel('IgM (S/CO)')
+    plt.plot(t,np.log2(IgM+1), color='black', label='IgM')
+    plt.xlabel('Tempo [dias]')
+    plt.ylabel('IgM $\\log_{2}$[S/CO]')
     plt.legend()
-    plt.yscale('log', base=2)
-    plt.ylim(2e-1,2e6)
     plt.grid()
 
     plt.tight_layout()

@@ -1,8 +1,9 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.integrate import odeint, solve_ivp
+from scipy.integrate import  odeint, solve_ivp
 from resolve_simune_citocina import modelo, resolve_imune, imune_parameters, imune_init_cond
 from resolve_cv import resolveCV
+import os
 
 # -----------------------------------------------------------------------------
 
@@ -40,7 +41,7 @@ if __name__ == "__main__":
 
   teste = np.hstack( ( tt, ) )
 
-  # CV 1
+  # CV Janela 0
   pCovid = {}
   pCovid['krs'] = 1.0
   pCovid['krp'] = 1.0 
@@ -61,8 +62,6 @@ if __name__ == "__main__":
     t_final = tcv[i+1] 
     t_span = [t_inicial, t_final]
 
-    #print(t_span)
-
     #Janela de tempo para resolver o sistema imune
     tsi = np.arange(t_inicial, t_final + dt, dt) 
     nt = len(tsi) - 1
@@ -73,11 +72,8 @@ if __name__ == "__main__":
     y0_imune = (y1_imune.y[:,-1]).copy()
     
     y1_anteriores.append(y1_imune.y[14,:])
-    # yimune_anteriores.append(y1_imune.y[:,:])
-    
+
     teste = np.hstack( (teste, y1_imune.y[:,:]) )
-    #print(np.shape(teste))
-    #print( np.shape( y1_imune.y) )
 
     citocina = y1_anteriores[-1]
     C = citocina[-1]
@@ -98,112 +94,14 @@ if __name__ == "__main__":
     y1cv = resolveCV(pCovid, t_final, y0cv, step = i+1)
     y0cv = y1cv.copy()
    
-#print(yimune_anteriores)
-ymat = np.array( yimune_anteriores )
-#print(np.shape(ymat))
-  
-#Plotando dados Sistema Cardiovascular
-# ler os 6 arquivos e plotar todos
 
-nc = int(tf / dcv)
-for i in range(nc+1):
-  #print(i)
-  data = np.loadtxt('outputs_cv_%2d.txt' % i)
-
-  Vlv = data[:,8]
-  Plv = data[:,16]
-  Vrv = data[:,7]
-  Prv = data[:,15]
-
-  if(i==0):
-    plt.plot(Vlv, Plv, label ='Paciente normal') 
-  else:
-    plt.plot(Vlv, Plv, label ='Janela %2d' % (i))
-
-plt.xlabel('Vlv [mL]')
-plt.ylabel('Plv [mmHg]')
-plt.tight_layout()
-plt.legend()
-plt.title('Pressão x Volume do ventículo esquerdo')
-plt.savefig('pv_loop_left')
-plt.show()
-
-for i in range(nc+1):
-  #print(i)
-  data = np.loadtxt('outputs_cv_%2d.txt' % i)
-
-  Vlv = data[:,8]
-  Plv = data[:,16]
-  Vrv = data[:,7]
-  Prv = data[:,15]
-
-  if(i==0):
-    plt.plot(Vrv, Prv, label ='Paciente normal')
-  else:
-     plt.plot(Vrv, Prv, label ='Janela %2d' % (i))
-
-plt.xlabel('Vrv [mL]')
-plt.ylabel('Prv [mmHg]')
-plt.tight_layout()
-plt.legend()
-plt.title('Pressão x Volume do ventículo direito')
-plt.savefig('pv_loop_right')
-plt.show()
-    
-#Plotando dados Sistema Imune:
-#t = y1_imune.t
-#V = y1_imune.y[0,:]
-#C = y1_imune.y[14,:]
-#IgG = y1_imune.y[13,:]
-#IgM = y1_imune.y[12,:]
+path = "outputs_imune/"
+if not os.path.exists(path):
+    os.makedirs(path)
 
 nsize = np.shape(teste)[1]
 t = np.linspace(0.0,tf,nsize)
-V = teste[0,:]
-C = teste[14,:]
-IgG = teste[13,:]
-IgM = teste[12,:]
-
-dados_im = np.vstack( (t.reshape((1,nsize)), teste) )
-np.savetxt("outputs_imune.txt", dados_im)
-
-plt.subplot(2,2,1)
-plt.plot(t,np.log10(V+1), color='red', label='V')
-plt.xlabel('Tempo [dias]')
-plt.ylabel('Viremia [cópias/mL]')
-plt.legend()
-#plt.ylim(1,1.0e8)
-#plt.yscale('log')
-plt.grid()
-
-plt.subplot(2,2,2)
-plt.plot(t,C, color='blue', label='C')
-plt.xlabel('Tempo [dias]')
-plt.ylabel('Citocinas [pg/mL]')
-plt.legend()
-#plt.ylim(0.0,30.0)
-plt.grid()
-
-plt.subplot(2,2,3)
-plt.plot(t,np.log2(IgG+1), color='orange', label='IgG')
-plt.xlabel('Tempo [dias]')
-plt.ylabel('IgG [S/CO]')
-plt.legend()
-#plt.yscale('log', base=2)
-#plt.ylim(1,2**7)
-plt.grid()
-
-plt.subplot(2,2,4)
-plt.plot(t,np.log2(IgM+1), color='black', label='IgM')
-plt.xlabel('Tempo [dias]')
-plt.ylabel('IgM [S/CO]')
-plt.legend()
-#plt.yscale('log', base=2)
-#plt.ylim(1,2**6)
-plt.grid()
-
-plt.tight_layout()
-plt.savefig('imune_acoplamento')
-plt.show()
-
+dados_im = np.vstack( (t.reshape((1,nsize)), teste))
+np.savetxt("outputs_imune/outputs_imune.txt", dados_im)
+  
 # end

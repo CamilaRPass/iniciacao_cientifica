@@ -339,15 +339,16 @@ def resolveCV(p, t, y0, step = 0):
     plv = Elv * Vlv # Left ventricle pressure
 
     #Salvamento de dados
-    #if not os.path.exists(path):
-        #os.makedirs(path)
+    path = "outputs_cv/"
+    if not os.path.exists(path):
+        os.makedirs(path)
 
     #np.savetxt(path + '/outputs.txt', 
         #np.transpose([t, Vsa, Vsv, Vpa, Vpv,Vra,Vla,Vrv,Vlv,
                          #psa,psv,ppa,ppv,pra,pla,prv,plv, 
                          #Era,Ela,Erv,Elv]))
 
-    arq_out = 'outputs_cv_%2d.txt' % step          
+    arq_out = 'outputs_cv/outputs_cv_%2d.txt' % step          
     np.savetxt(arq_out, 
             np.transpose([t[k:], Vsa[k:], Vsv[k:], Vpa[k:], Vpv[k:],Vra[k:],Vla[k:],Vrv[k:],Vlv[k:],
                              psa[k:],psv[k:],ppa[k:],ppv[k:],pra[k:],pla[k:],prv[k:],plv[k:], 
@@ -365,7 +366,7 @@ def resolveCV(p, t, y0, step = 0):
 
 #-------------------------------------------------------------------------------
 
-if __name__ == "__main__":
+'''if __name__ == "__main__":
 
     # parser
     parser = argparse.ArgumentParser()
@@ -395,9 +396,8 @@ if __name__ == "__main__":
 
     # read the parameters and initial conditions from XLS file
     pars, y0 = ReadParsInit(filename,kRs,kRp,kEa,kT)
-
         
-    resolveCV(pars,0,y0)
+    resolveCV(pars, 0, y0)'''
 
 
 
