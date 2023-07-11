@@ -7,7 +7,11 @@ import os
 
 # -----------------------------------------------------------------------------
 
-if __name__ == "__main__":
+def solve_modelo_acoplado_cv_im(params, sid=0):
+
+  #
+  # params['Cmax'] = valor
+  #
 
   # parametros e condicoes iniciais do imune
   pars = imune_parameters(caso=0)
@@ -50,7 +54,7 @@ if __name__ == "__main__":
   print(pCovid)
 
   print("Resolvendo o Modelo Cardiovascular passo: ", 0)
-  y1cv = resolveCV(pCovid, 0.0, y0cv, step = 0)
+  y1cv = resolveCV(pCovid, 0.0, y0cv, step=0, sample_id=sid)
   y0cv = y1cv.copy()
 
   for i in range(len(tcv)-1):
@@ -80,7 +84,6 @@ if __name__ == "__main__":
     print(' Citocina',C)
     
     # Calcula parametros do efeito do covid
-    Cmax = 12 #pg/mL
     pCovid['krs'] = 1.0
     pCovid['krp'] = 1.0 + C/Cmax * 1.75 #resistencia pulmonar
     pCovid['kt'] = 1.0 - C/Cmax * 0.25 #frequencia cardiaca
@@ -91,17 +94,33 @@ if __name__ == "__main__":
     # Sistema CV
     # -------------------------------------------------------------------------
     print("Resolvendo o Modelo Cardiovascular passo: ", i+1)
-    y1cv = resolveCV(pCovid, t_final, y0cv, step = i+1)
+    y1cv = resolveCV(pCovid, t_final, y0cv, step=i+1, sample_id=sid)
     y0cv = y1cv.copy()
    
 
-path = "outputs_imune/"
-if not os.path.exists(path):
-    os.makedirs(path)
+  path = "outputs_imune_%04d/" % sid
+  if not os.path.exists(path):
+      os.makedirs(path)
 
-nsize = np.shape(teste)[1]
-t = np.linspace(0.0,tf,nsize)
-dados_im = np.vstack( (t.reshape((1,nsize)), teste))
-np.savetxt("outputs_imune/outputs_imune.txt", dados_im)
+  nsize = np.shape(teste)[1]
+  t = np.linspace(0.0,tf,nsize)
+  dados_im = np.vstack( (t.reshape((1,nsize)), teste))
+  arq_out = "outputs_imune_%04d/outputs_imune.txt" % sid
+  np.savetxt(arq_out, dados_im)
+
+  #return outputs
+
+# -----------------------------------------------------------------------------
+
+
+if __name__ == "__main__":
+
+  Cmax = 12 #pg/mL
+  p = {}
+  p['Cmax'] = Cmax
+
+  # resolve o modelo acoplado cardiovascular (cv) + imune (im)
+  solve_modelo_acoplado_cv_im(p, sid=123)
+  
   
 # end

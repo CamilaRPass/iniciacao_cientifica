@@ -3,7 +3,17 @@ import numpy as np
 import math
 import matplotlib.pyplot as plt
 
-def plot_imune(t, V, C, IgG, IgM):
+def plot_imune(arq):
+
+    # tratamento dos dados
+    dados_im = np.loadtxt(arq)
+    t = dados_im[0,:]
+    V = dados_im[1,:]
+    C = dados_im[15,:]
+    IgG = dados_im[14,:]
+    IgM = dados_im[13,:]
+
+    # plots
     plt.subplot(2,2,1)
     plt.plot(t,np.log10(V+1), color='red', label='V')
     plt.xlabel('Tempo [dias]')
@@ -38,13 +48,6 @@ def plot_imune(t, V, C, IgG, IgM):
 
 if __name__ == "__main__":
 
-    dados_im = np.loadtxt("outputs_imune/outputs_imune.txt")
-
-    t = dados_im[0,:]
-    V = dados_im[1,:]
-    C = dados_im[15,:]
-    IgG = dados_im[14,:]
-    IgM = dados_im[13,:]
-
-    plot_imune(t, V, C, IgG, IgM)
+    arq = "outputs_imune/outputs_imune.txt"
+    plot_imune(arq)
 

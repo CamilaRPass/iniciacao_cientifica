@@ -269,7 +269,7 @@ def ReadParsInit(filename,kRs,kRp,kEa,kT):
     return p, y0
 
 #-------------------------------------------------------------------------------
-def resolveCV(p, t, y0, step = 0):
+def resolveCV(p, t, y0, step = 0, sample_id = 0):
 
     # normal: kT = kEa = kRs = kRp = 1.0
     # ENMC: kT = 0.75, kEa = 0.70, kRs = 1.0, kRp = 2.75
@@ -339,7 +339,7 @@ def resolveCV(p, t, y0, step = 0):
     plv = Elv * Vlv # Left ventricle pressure
 
     #Salvamento de dados
-    path = "outputs_cv/"
+    path = "outputs_cv_%04d/" % sample_id
     if not os.path.exists(path):
         os.makedirs(path)
 
@@ -348,7 +348,7 @@ def resolveCV(p, t, y0, step = 0):
                          #psa,psv,ppa,ppv,pra,pla,prv,plv, 
                          #Era,Ela,Erv,Elv]))
 
-    arq_out = 'outputs_cv/outputs_cv_%2d.txt' % step          
+    arq_out = 'outputs_cv_%04d/outputs_cv_%02d.txt' % (sample_id, step)
     np.savetxt(arq_out, 
             np.transpose([t[k:], Vsa[k:], Vsv[k:], Vpa[k:], Vpv[k:],Vra[k:],Vla[k:],Vrv[k:],Vlv[k:],
                              psa[k:],psv[k:],ppa[k:],ppv[k:],pra[k:],pla[k:],prv[k:],plv[k:], 

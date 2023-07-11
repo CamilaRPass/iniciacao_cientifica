@@ -4,6 +4,7 @@ import math
 import matplotlib.pyplot as plt
 
 def plot_cv(tf, dcv):
+    
     # Sistema Cardiovascular
     nc = int(tf / dcv)
     for i in range(nc+1):
