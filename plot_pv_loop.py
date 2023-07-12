@@ -3,13 +3,13 @@ import numpy as np
 import math
 import matplotlib.pyplot as plt
 
-def plot_cv(tf, dcv):
+def plot_cv(tf, dcv, path):
     
     # Sistema Cardiovascular
     nc = int(tf / dcv)
     for i in range(nc+1):
     
-        data = np.loadtxt('outputs_cv/outputs_cv_%2d.txt' % i)
+        data = np.loadtxt(path + '/' + 'outputs_cv_%02d.txt' % i)
 
         Vlv = data[:,8]
         Plv = data[:,16]
@@ -26,12 +26,12 @@ def plot_cv(tf, dcv):
     plt.tight_layout()
     plt.legend()
     plt.title('Pressão x Volume do ventrículo esquerdo')
-    plt.savefig('outputs_cv/pv_loop_left')
+    plt.savefig(path + '/' + 'Plv_Vlv.png')
     plt.show()
 
     for i in range(nc+1):
     
-        data = np.loadtxt('outputs_cv/outputs_cv_%2d.txt' % i)
+        data = np.loadtxt(path + '/' + 'outputs_cv_%02d.txt' % i)
 
         Vlv = data[:,8]
         Plv = data[:,16]
@@ -48,7 +48,7 @@ def plot_cv(tf, dcv):
     plt.tight_layout()
     plt.legend()
     plt.title('Pressão x Volume do ventrículo direito')
-    plt.savefig('outputs_cv/pv_loop_right')
+    plt.savefig(path + '/' + 'Prv_Vrv.png')
     plt.show()
 
 if __name__ == "__main__":
@@ -59,7 +59,9 @@ if __name__ == "__main__":
     dcv = 5.0 #dias
 
     # -------------------------------------------------------------------------
+    sid = 123
+    path = 'outputs_cv_%04d' % sid
 
-    plot_cv(tf, dcv)
+    plot_cv(tf, dcv, path)
 
     

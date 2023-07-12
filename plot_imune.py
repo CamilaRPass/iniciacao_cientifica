@@ -3,9 +3,11 @@ import numpy as np
 import math
 import matplotlib.pyplot as plt
 
-def plot_imune(arq):
+def plot_imune(path):
 
     # tratamento dos dados
+    arquivo = 'outputs_imune.txt'
+    arq = path + '/' + arquivo
     dados_im = np.loadtxt(arq)
     t = dados_im[0,:]
     V = dados_im[1,:]
@@ -43,11 +45,12 @@ def plot_imune(arq):
     plt.grid()
 
     plt.tight_layout()
-    plt.savefig('outputs_imune/imune_acoplamento')
+    plt.savefig(path + '/' + 'imune.png')
     plt.show()
 
 if __name__ == "__main__":
 
-    arq = "outputs_imune/outputs_imune.txt"
-    plot_imune(arq)
+    sid = 123
+    path = 'outputs_imune_%04d' % sid
+    plot_imune(path)
 
